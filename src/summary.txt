@@ -1,0 +1,30 @@
+Summary for furiahs-visuals-1.3.0.jar
+Decompiled with CFR 0.152
+
+
+com.furiah.visuals.web.ClipCapture
+----------------------------
+
+write(java.io.OutputStream )
+  Unable to fully structure code
+
+
+org.spongepowered.asm.mixin.refmap.ReferenceMapper
+----------------------------
+
+read(java.lang.String )
+  Loose catch block
+
+
+org.spongepowered.asm.lib.Type
+----------------------------
+
+getReturnType(java.lang.String )
+  Unable to fully structure code
+
+
+com.furiah.visuals.module.ui.itemhud.ItemHudElement
+----------------------------
+
+onOverlayElement(net.minecraftforge.client.event.RenderGameOverlayEvent$ElementType float )
+  Unable to fully structure code

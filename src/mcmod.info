@@ -1,0 +1,18 @@
+[
+  {
+    "modid": "furiahsvisuals",
+    "name": "Furiah's Visuals",
+    "description": "Client-side, purely cosmetic visual effects: Target Aura, Hit Effect, Landing Impact, Glow, Particles (crit and sharpness), Animated Sky and the WaterMark (a dynamic-island HUD), with whole-mod presets. Menu: Right Shift or /furiah.",
+    "version": "1.3.0",
+    "mcversion": "1.8.9",
+    "url": "",
+    "updateUrl": "",
+    "authorList": [
+      "Furiah"
+    ],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]

@@ -1,0 +1,49 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.entity.Entity
+ */
+package com.furiah.visuals.module.hit;
+
+import com.furiah.visuals.render.PoseSnapshot;
+import net.minecraft.entity.Entity;
+
+public final class HitContext {
+    public Entity target;
+    public int targetId = -1;
+    public double feetX;
+    public double feetY;
+    public double feetZ;
+    public double offX;
+    public double offY;
+    public double offZ;
+    public double dirX;
+    public double dirY;
+    public double dirZ = 1.0;
+    public double swipeX = 1.0;
+    public double swipeY;
+    public double swipeZ;
+    public float screenSwipeX = 1.0f;
+    public float screenSwipeY;
+    public int side = 1;
+    public boolean crit;
+    public float width = 0.6f;
+    public float height = 1.8f;
+    public double groundY;
+    public long time;
+    public final PoseSnapshot pose = new PoseSnapshot();
+
+    public double impactX() {
+        return this.feetX + this.offX;
+    }
+
+    public double impactY() {
+        return this.feetY + this.offY;
+    }
+
+    public double impactZ() {
+        return this.feetZ + this.offZ;
+    }
+}
+

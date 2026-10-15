@@ -1,0 +1,106 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package com.furiah.visuals.module.landing.styles;
+
+import com.furiah.visuals.fx.FxFrame;
+import com.furiah.visuals.fx.Ground;
+import com.furiah.visuals.fx.Neon;
+import com.furiah.visuals.fx.Rng;
+import com.furiah.visuals.module.landing.LandingFx;
+import com.furiah.visuals.module.landing.LandingImpactModule;
+import com.furiah.visuals.module.landing.LandingStyle;
+import com.furiah.visuals.module.landing.LandingStyleBase;
+import com.furiah.visuals.render.Distortion;
+import com.furiah.visuals.render.Easing;
+import com.furiah.visuals.render.RenderState;
+import com.furiah.visuals.render.Textures;
+import com.furiah.visuals.setting.ColorSetting;
+import com.furiah.visuals.setting.SliderSetting;
+
+public final class LiquidRippleStyle
+extends LandingStyleBase {
+    private static final int SEGMENTS = 72;
+    public final SliderSetting ripples;
+    public final SliderSetting refraction;
+    private final Rng rng = new Rng();
+
+    public LiquidRippleStyle(LandingImpactModule module) {
+        super(module, LandingStyle.LIQUID_RIPPLE, 1.2f, 2.8f, new ColorSetting("ripple.color", "Color", "Crest glow (gradient: around each ripple).", -11549697));
+        this.ripples = this.setting(new SliderSetting("ripple.ripples", "Ripples", "How many ripples spread out.", 3.0, 4.0, 3.0, 1.0));
+        this.refraction = this.setting(new SliderSetting("ripple.refraction", "Refraction", "How much the ground warps under the crests.", 0.0, 2.0, 1.0, 0.05).unit("x"));
+    }
+
+    @Override
+    public void start(LandingFx fx) {
+        if (fx.lod) {
+            return;
+        }
+        this.rng.seed(fx.seed);
+        int n = fx.count(8.0f);
+        for (int i = 0; i < n; ++i) {
+            double ang = (double)this.rng.next() * (Math.PI * 2);
+            float out = this.rng.range(0.3f, 0.9f);
+            fx.particles.spawn(6, fx.x() + Math.cos(ang) * 0.1, fx.y() + 0.05, fx.z() + Math.sin(ang) * 0.1, (float)Math.cos(ang) * out, this.rng.range(2.4f, 4.0f), (float)Math.sin(ang) * out, fx.seconds(this.rng.range(0.45f, 0.65f)), this.rng.range(0.06f, 0.09f)).gravity(10.0f).color(this.color, this.rng.next()).alpha(fx.opacity).fade(0.02f, 0.6f).delay(fx.life * this.rng.range(0.0f, 0.2f)).ground(fx.y() + 0.03, 0, 0.3f);
+        }
+    }
+
+    @Override
+    public void render(LandingFx fx, FxFrame f) {
+        float p = fx.progress();
+        int n = this.ripples.getInt();
+        double maxR = 2.4 * Math.sqrt(fx.size);
+        for (int k = 0; k < n; ++k) {
+            float q = (p - (float)k * 0.12f) / 0.78f;
+            if (q <= 0.0f || q >= 1.0f) continue;
+            double r = 0.15 + maxR * (1.0 - Math.pow(1.0 - (double)q, 1.7));
+            float amp = (float)Math.pow(1.0f - q, 1.4) * Easing.smoothstep(0.0f, 0.06f, q) * (1.0f - 0.15f * (float)k);
+            float a = fx.alpha() * amp;
+            if (a <= 0.003f) continue;
+            if (!fx.lod) {
+                this.warp(fx, f, r, 0.28 * Math.sqrt(fx.size), a);
+            }
+            RenderState.decal(true);
+            RenderState.translucent(false);
+            Ground.band(f, fx.ground, Textures.WAVE, fx.x(), fx.z(), Math.max(0.0, r - 0.34 * Math.sqrt(fx.size)), r, 0.0, Math.PI * 2, 72, this.color, 0, 0.45f * a, (float)k * 0.2f);
+            RenderState.additive();
+            Ground.band(f, fx.ground, Textures.WAVE, fx.x(), fx.z(), Math.max(0.0, r - 0.34 * Math.sqrt(fx.size)), r, 0.0, Math.PI * 2, 72, this.color, 0, 0.3f * a, (float)k * 0.2f);
+            Neon.ring(f, fx.ground, fx.x(), fx.z(), r - 0.02, 0.05 * Math.sqrt(fx.size), 72, this.color, 0, 0.8f * a, (float)k * 0.2f);
+            RenderState.decal(false);
+        }
+    }
+
+    private void warp(LandingFx fx, FxFrame f, double r, double width, float a) {
+        float strength = this.refraction.getFloat();
+        if (strength <= 0.01f) {
+            return;
+        }
+        Distortion.begin(f.frameId, 0.12f * strength, this.color.getColor(0.5f), 0.25f, Math.min(1.0f, a * 1.2f), true);
+        double rIn = Math.max(0.0, r - width);
+        double rOut = r + width * 0.3;
+        for (int i = 0; i < 72; ++i) {
+            double a0 = Math.PI * 2 * (double)i / 72.0;
+            double a1 = Math.PI * 2 * (double)(i + 1) / 72.0;
+            LiquidRippleStyle.vertex(fx, f, rIn, a0, -0.55);
+            LiquidRippleStyle.vertex(fx, f, rOut, a0, 0.7);
+            LiquidRippleStyle.vertex(fx, f, rOut, a1, 0.7);
+            LiquidRippleStyle.vertex(fx, f, rIn, a1, -0.55);
+        }
+        Distortion.end();
+        RenderState.additive();
+    }
+
+    private static void vertex(LandingFx fx, FxFrame f, double r, double ang, double tilt) {
+        double c = Math.cos(ang);
+        double s = Math.sin(ang);
+        double x = fx.x() + c * r;
+        double z = fx.z() + s * r;
+        double y = Ground.y(fx.ground, x, z) + 0.004;
+        double nx = c * tilt;
+        double ny = 1.0;
+        double nz = s * tilt;
+        double l = Math.sqrt(nx * nx + ny * ny + nz * nz);
+        Distortion.vertex(f.rx(x), f.ry(y), f.rz(z), nx / l, ny / l, nz / l);
+    }
+}
+

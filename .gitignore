@@ -1,0 +1,2 @@
+# Exclude original jar file from commit
+*.jar

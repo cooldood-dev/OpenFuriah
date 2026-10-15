@@ -1,0 +1,100 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package com.furiah.visuals.module;
+
+import com.furiah.visuals.module.MiniSections;
+import com.furiah.visuals.module.Module;
+import com.furiah.visuals.module.watermark.IslandIcons;
+import com.furiah.visuals.setting.BooleanSetting;
+import com.furiah.visuals.setting.SettingStyle;
+
+public final class MiniSection
+implements SettingStyle {
+    private final MiniSections owner;
+    private final String id;
+    private final String name;
+    private final IslandIcons.Icon icon;
+    private final boolean dividerBefore;
+    private BooleanSetting enabled;
+
+    MiniSection(MiniSections owner, String id, String name, IslandIcons.Icon icon, boolean dividerBefore) {
+        this.owner = owner;
+        this.id = id;
+        this.name = name;
+        this.icon = icon;
+        this.dividerBefore = dividerBefore;
+    }
+
+    public String getId() {
+        return this.id;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public IslandIcons.Icon getIcon() {
+        return this.icon;
+    }
+
+    public boolean dividerBefore() {
+        return this.dividerBefore;
+    }
+
+    public BooleanSetting getSwitch() {
+        return this.enabled;
+    }
+
+    public void setSwitch(BooleanSetting enabled) {
+        this.enabled = enabled == null ? null : enabled.sectionSwitch();
+    }
+
+    public Module module() {
+        return this.owner.module;
+    }
+
+    public boolean on() {
+        return this.owner.module.isEnabled() && (this.enabled == null || this.enabled.get());
+    }
+
+    @Override
+    public String styleName() {
+        return this.name;
+    }
+
+    @Override
+    public boolean isShown() {
+        return this.owner.current() == this;
+    }
+
+    @Override
+    public boolean isActive() {
+        return this.enabled == null || this.enabled.get();
+    }
+
+    @Override
+    public boolean isMultiple() {
+        return true;
+    }
+
+    @Override
+    public void show() {
+        this.owner.select(this);
+    }
+
+    @Override
+    public String kind() {
+        return "mini section";
+    }
+
+    @Override
+    public String kinds() {
+        return "mini sections";
+    }
+
+    public String toString() {
+        return this.id;
+    }
+}
+
